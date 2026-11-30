@@ -1,12 +1,326 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entregador Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Painel de entregas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;background:#f3f4f8;color:#202b3d}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;background:none;color:inherit}
+[hidden]{display:none!important}
+header{height:60px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header button{padding:4px}
+.entrega{background:#f3f4f8;border-radius:30px;padding:12px;color:#626d7a;font-weight:600;display:flex;align-items:center;gap:6px}
+.spacer{flex:1}
+.tabs{display:flex;background:white;border-bottom:1px solid #ddd;padding:0 16px;gap:24px}
+.tabs button{padding:16px 0;color:#929ba4;font-weight:600;border-bottom:3px solid transparent;font-size:14px}
+.tabs .active{color:#222;border-color:#ee4d2d}
+.recommend{background:white;padding:10px 18px}
+.recommend button{width:100%;height:42px;border:1px solid #ee4d2d;border-radius:3px;color:#ee4d2d;font-weight:600}
+.map{background:white;border-radius:10px;margin:10px;padding:15px;text-align:center;color:#687482;display:flex;align-items:center;justify-content:center;gap:8px}
+.empty{position:absolute;top:57%;left:0;width:100%;text-align:center;padding:0 26px;color:#929ca6}
+.empty p{font-size:15px;line-height:1.5}
+.scan{width:100%;background:#ee4d2d;color:white;border-radius:3px;padding:15px;margin-top:12px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.overlay{position:fixed;inset:0;background:#0009;z-index:5}
+.drawer{position:absolute;left:0;top:0;bottom:0;width:85%;max-width:420px;background:white;overflow:auto}
+.profile{display:flex;align-items:center;gap:12px;padding:20px 16px 24px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#e2e5e8;object-fit:cover}
+.profiletext{flex:1;min-width:0}
+.profiletext strong{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#222}
+.profiletext small{color:#929ba4;font-size:13px}
+.menu{padding-top:8px}
+.menu button{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:17px 18px;color:#292929;font-size:16px;min-height:53px}
+.menu .icon{flex-shrink:0;color:#465464;width:21px;height:21px}
+.pageheader{justify-content:flex-start;font-size:20px;gap:20px}
+.card{background:white;border-radius:10px;margin:10px;padding:18px}
+.identity{text-align:center;padding:36px 16px}
+.identity h2{font-size:20px;color:#111;margin:0 0 10px;overflow-wrap:anywhere}
+.identity p{color:#929ba4;margin:0 0 18px;font-weight:600}
+.barcode{width:78%;max-width:300px;height:95px;margin:auto;position:relative;background:repeating-linear-gradient(90deg,#111 0px,#111 3px,white 3px,white 7px,#111 7px,#111 9px,white 9px,white 13px)}
+.barcode:after{content:'AMOSTRA';position:absolute;left:0;right:0;top:38%;background:white;color:#555;font-size:15px;letter-spacing:4px;font-weight:bold;padding:5px}
+.vehicle div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:14px}
+.vehicle span{color:#687482}
+label{display:block;font-size:14px;color:#687482;margin-top:12px}
+input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #d9dde2;border-radius:5px;background:white;color:#222}
+footer{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:#87919b;pointer-events:none}
+</style>
 </head>
 <body>
-<h1>Aplicativo funcionando!</h1>
-<p>Ambiente demonstrativo</p>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="menuIcon" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="m16 16 6 6"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M3 3h18v15H10l-5 4v-4H3z"/><path d="M7 10h1m4 0h1m4 0h1"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M4 18h16l-2-4V8a6 6 0 0 0-12 0v6zM10 21h4"/></symbol>
+<symbol id="scanIcon" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7 12h10"/></symbol>
+<symbol id="barcodeIcon" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7 7v10m4-10v10m3-10v10m3-10v10"/></symbol>
+<symbol id="mapIcon" viewBox="0 0 24 24"><path d="m2 4 7-2 6 3 7-3v18l-7 2-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+<symbol id="package" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM3 7l4-5h10l4 5M12 17V9m-4 4 4-4 4 4"/></symbol>
+<symbol id="clipboard" viewBox="0 0 24 24"><path d="M7 4H3v18h18V4h-4M7 2h10v5H7zM7 12h10m-10 5h7"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="m2 10 7-5 5 2 8-5m-6 0h6v6M3 16h3v6H3zm7-3h3v9h-3zm7-3h3v12h-3z"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 8a3 3 0 1 1 5 3c-2 1-2 2-2 3m0 4h.1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 5C8 2 5 2 2 4v17c4-2 7-2 10 0 3-2 6-2 10 0V4c-3-2-6-2-10 1zm0 0v16"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="m12 2 10 6v8l-10 6-10-6V8z"/><circle cx="12" cy="12" r="4"/></symbol>
+</svg>
+
+<section id="home">
+<header>
+<button onclick="menu(true)" aria-label="Menu"><svg class="icon"><use href="#menuIcon"/></svg></button>
+<button class="entrega"><svg class="icon"><use href="#package"/></svg>Entrega</button>
+<div class="spacer"></div>
+<button aria-label="Pesquisar"><svg class="icon"><use href="#search"/></svg></button>
+<button aria-label="Mensagens"><svg class="icon"><use href="#chat"/></svg></button>
+<button aria-label="Notificações"><svg class="icon"><use href="#bell"/></svg></button>
+</header>
+
+<div class="tabs">
+<button class="active" onclick="tab(this,0)">Em Rota (0)</button>
+<button onclick="tab(this,1)">Ocorrência</button>
+<button onclick="tab(this,2)">Encerrado</button>
+</div>
+
+<div class="recommend" id="recommend">
+<button>Recomendar ▼</button>
+</div>
+
+<div class="map" id="map">
+<svg class="icon"><use href="#mapIcon"/></svg>
+Mostrar no mapa
+</div>
+
+<div class="empty">
+<svg width="160" height="85" viewBox="0 0 160 85">
+<g fill="none" stroke="#d1dae3" stroke-width="2">
+<circle cx="25" cy="20" r="3"/>
+<circle cx="136" cy="34" r="4"/>
+<circle cx="45" cy="65" r="4"/>
+<circle cx="116" cy="62" r="5"/>
+<path d="M62 43h36v34H62zM62 43l18 17 18-17M68 49V31h24v18M73 37h14M73 42h14"/>
+</g>
+<path d="M8 36h32m-20 10h30m68 5h32" stroke="white" stroke-width="6" stroke-linecap="round"/>
+</svg>
+<p id="emptyText">Por favor, escaneie o código de barras no pacote</p>
+<button class="scan" id="scanButton" onclick="alert('Leitura indisponível neste painel de prática.')">
+<svg class="icon"><use href="#scanIcon"/></svg>
+Escanear
+</button>
+</div>
+</section>
+
+<div id="overlay" class="overlay" hidden onclick="menu(false)">
+<aside class="drawer" onclick="event.stopPropagation()">
+<div class="profile">
+<img id="avatar" class="avatar" alt="Foto">
+<div class="profiletext">
+<strong id="menuName"></strong>
+<small id="menuPhone"></small>
+</div>
+<button onclick="show('identityPage')" aria-label="Código de barras">
+<svg class="icon" style="color:#929ba4"><use href="#barcodeIcon"/></svg>
+</button>
+</div>
+
+<div class="menu" id="menuItems"></div>
+</aside>
+</div>
+
+<section id="identityPage" hidden>
+<header class="pageheader">
+<button onclick="show('home');menu(true)" aria-label="Voltar"><svg class="icon"><use href="#back"/></svg></button>
+Código de barras
+</header>
+
+<div class="card identity">
+<h2 id="fullName"></h2>
+<p id="driverId"></p>
+<div class="barcode" aria-label="Código ilustrativo não escaneável"></div>
+</div>
+
+<div class="card vehicle">
+<div><span>Tipo do veículo</span><strong id="vehicleType"></strong></div>
+<div><span>Placa do Veículo</span><strong id="vehiclePlate"></strong></div>
+</div>
+</section>
+
+<section id="config" hidden>
+<header class="pageheader">
+<button onclick="show('home');menu(true)" aria-label="Voltar"><svg class="icon"><use href="#back"/></svg></button>
+Configuração
+</header>
+
+<div class="card">
+<label>Foto de perfil</label>
+<input type="file" id="photoInput" accept="image/*">
+
+<label>Nome completo</label>
+<input id="nameInput">
+
+<label>Telefone</label>
+<input id="phoneInput" type="tel">
+
+<label>ID de treinamento</label>
+<input id="idInput">
+
+<label>Tipo do veículo</label>
+<select id="typeInput">
+<option>Carro de passeio</option>
+<option>Moto</option>
+<option>Fiorino</option>
+<option>Kombi</option>
+<option>VUC</option>
+<option>Utilitário</option>
+</select>
+
+<label>Placa do veículo</label>
+<input id="plateInput" maxlength="8">
+
+<button class="scan" onclick="save()">Salvar alterações</button>
+</div>
+</section>
+
+<footer>Painel de entregas</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const options=[
+['Status da Fila','package'],
+['Estatísticas de pedidos','clipboard'],
+['Desempenho','chart'],
+['Transferência de pacotes','package'],
+['PNR (Paguei e Não Recebi) - Motorista','clipboard'],
+['Meus Tickets','chat'],
+['Treinamento','book'],
+['Central de Ajuda','help'],
+['Configuração','settings']
+];
+
+options.forEach(([name,icon])=>{
+const button=document.createElement('button');
+button.innerHTML='<svg class="icon"><use href="#'+icon+'"/></svg>';
+button.append(document.createTextNode(name));
+if(name==='Configuração'){
+button.onclick=()=>show('config');
+}
+$('menuItems').appendChild(button);
+});
+
+let data={
+name:'MOTORISTA DE EXEMPLO',
+phone:'00000000000',
+id:'0000000',
+type:'VUC',
+plate:'XXX0X00',
+photo:''
+};
+
+try{
+Object.assign(data,JSON.parse(localStorage.getItem('painelEntregas')||'{}'));
+}catch(e){}
+
+let photo=data.photo;
+let loadingPhoto=false;
+
+function render(){
+$('menuName').textContent=data.name;
+$('menuPhone').textContent=data.phone;
+$('fullName').textContent=data.name;
+$('driverId').textContent=data.id;
+$('vehicleType').textContent=data.type;
+$('vehiclePlate').textContent=data.plate;
+$('nameInput').value=data.name;
+$('phoneInput').value=data.phone;
+$('idInput').value=data.id;
+$('typeInput').value=data.type;
+$('plateInput').value=data.plate;
+
+$('avatar').src=data.photo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e2e5e8"/><circle cx="50" cy="35" r="20" fill="#a1aab3"/><path d="M12 100V90a38 38 0 0 1 76 0v10" fill="#a1aab3"/></svg>');
+}
+
+function menu(open){
+$('overlay').hidden=!open;
+}
+
+function show(page){
+['home','identityPage','config'].forEach(id=>{
+$(id).hidden=id!==page;
+});
+menu(false);
+window.scrollTo(0,0);
+}
+
+function tab(button,index){
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+$('recommend').hidden=index!==0;
+$('map').hidden=index!==0;
+$('scanButton').hidden=index!==0;
+$('emptyText').textContent=[
+'Por favor, escaneie o código de barras no pacote',
+'Nenhuma ocorrência (0)',
+'Nenhuma entrega encerrada (0)'
+][index];
+}
+
+$('photoInput').onchange=function(){
+const file=this.files[0];
+if(!file)return;
+loadingPhoto=true;
+const reader=new FileReader();
+
+reader.onload=()=>{
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement('canvas');
+const scale=Math.min(1,500/Math.max(img.width,img.height));
+canvas.width=Math.max(1,Math.round(img.width*scale));
+canvas.height=Math.max(1,Math.round(img.height*scale));
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+photo=canvas.toDataURL('image/jpeg',0.8);
+loadingPhoto=false;
+};
+img.onerror=()=>{loadingPhoto=false;alert('Foto inválida.');};
+img.src=reader.result;
+};
+
+reader.onerror=()=>{loadingPhoto=false;};
+reader.readAsDataURL(file);
+};
+
+function save(){
+if(loadingPhoto){
+alert('Aguarde o carregamento da foto.');
+return;
+}
+
+const updated={
+name:$('nameInput').value.trim().toUpperCase()||'MOTORISTA DE EXEMPLO',
+phone:$('phoneInput').value,
+id:$('idInput').value,
+type:$('typeInput').value,
+plate:$('plateInput').value.toUpperCase(),
+photo:photo
+};
+
+try{
+localStorage.setItem('painelEntregas',JSON.stringify(updated));
+data=updated;
+render();
+show('home');
+menu(true);
+}catch(e){
+alert('Não foi possível salvar os dados.');
+}
+}
+
+render();
+</script>
 </body>
 </html>
+
