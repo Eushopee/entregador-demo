@@ -1,2 +1,2 @@
-# entregador-demo
+# entregador 
 Aplicativo demonstrativo de entregas.
