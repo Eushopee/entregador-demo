@@ -566,7 +566,7 @@ Escanear
 
 <div class="menu" id="menuItems"></div>
 
-<div class="drawerfooter">Treinamento</div>
+</div>
 
 </aside>
 
@@ -624,7 +624,7 @@ preserveAspectRatio="none">
 <div class="queue-notice"><svg class="icon" viewBox="0 0 24 24"><path d="M2 4h12v13H2z M14 9h4l4 4v4h-8"/><circle cx="6" cy="18" r="2.5" fill="#eaf5fc"/><circle cx="18" cy="18" r="2.5" fill="#eaf5fc"/></svg><span id="qNotice"></span></div>
 <div class="card queue-card"><div class="queue-stats"><div><strong id="qNumber"></strong>Número na Fila</div><div><strong id="qAhead"></strong>Caminhões à Frente</div></div>
 <div class="queue-details"><div><span>Doca designada(Grupo)</span><strong id="qDock"></strong></div><div><span>Tipo de Chegada</span><strong id="qArrival"></strong></div><div><span>Número do veículo</span><strong id="qPlate"></strong></div><div><span>Estação Atual</span><strong id="qStation"></strong></div><div><span>Tag de entrada</span><strong class="queue-tag" id="qTag"></strong></div></div>
-<div class="queue-demo" aria-label="Ilustração não escaneável"><div class="demo-bars"></div><b>SIMULAÇÃO • SEM VALIDADE</b></div><p class="queue-hint">ID de treinamento do motorista [<span id="qId"></span>]. Simulação da etapa de carregamento.</p></div>
+<div class="queue-demo" aria-label="Ilustração não escaneável"><div class="demo-bars"></div><p class="queue-hint">ID do motorista [<span id="qId"></span>]. Etapa de carregamento.</p></div>
 <div class="queue-bottom"><button class="scan" onclick="alert('Registro de fila simulado. Nenhum registro real foi realizado.')">Registro de Fila</button></div></section>
 
 <section id="config" hidden>
@@ -650,7 +650,7 @@ Configuração
 <label for="phoneInput">Telefone</label>
 <input id="phoneInput" type="tel">
 
-<label for="idInput">ID de treinamento</label>
+<label for="idInput">ID de motorista</label>
 <input id="idInput" inputmode="numeric" pattern="[0-9]*">
 
 <label for="typeInput">Tipo do veículo</label>
@@ -671,7 +671,7 @@ Configuração
 <label for="plateInput">Placa do veículo</label>
 <input id="plateInput" maxlength="8">
 
-<h3>Status da Fila — treinamento</h3><label for="queueNumberInput">Número na fila</label><input id="queueNumberInput" type="text"><label for="queueAheadInput">Caminhões à frente</label><input id="queueAheadInput" type="number" min="0" step="1"><label for="queueWaitInput">Tempo de espera (minutos)</label><input id="queueWaitInput" type="number" min="0" step="1"><label for="queueDockInput">Doca designada (Grupo)</label><input id="queueDockInput" type="text"><label for="queueArrivalInput">Tipo de chegada</label><input id="queueArrivalInput" type="text"><label for="queueStationInput">Estação atual</label><input id="queueStationInput" type="text"><label for="queueTagInput">Tag de entrada</label><input id="queueTagInput" type="text"><label for="queueUpdateInput">Data e horário da atualização</label><input id="queueUpdateInput" type="datetime-local" step="1">
+<h3>Status da Fila</h3><label for="queueNumberInput">Número na fila</label><input id="queueNumberInput" type="text"><label for="queueAheadInput">Caminhões à frente</label><input id="queueAheadInput" type="number" min="0" step="1"><label for="queueWaitInput">Tempo de espera (minutos)</label><input id="queueWaitInput" type="number" min="0" step="1"><label for="queueDockInput">Doca designada (Grupo)</label><input id="queueDockInput" type="text"><label for="queueArrivalInput">Tipo de chegada</label><input id="queueArrivalInput" type="text"><label for="queueStationInput">Estação atual</label><input id="queueStationInput" type="text"><label for="queueTagInput">Tag de entrada</label><input id="queueTagInput" type="text"><label for="queueUpdateInput">Data e horário da atualização</label><input id="queueUpdateInput" type="datetime-local" step="1">
 <button class="scan" onclick="save()">
 Salvar alterações
 </button>
